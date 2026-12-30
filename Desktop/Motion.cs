@@ -103,10 +103,12 @@ internal sealed class SelectorStrip : Border
             Background=(Brush)Application.Current.Resources["Sheen"],BorderBrush=(Brush)Application.Current.Resources["Rim"]};
         mask=new VisualBrush(buttons){ViewboxUnits=BrushMappingMode.Absolute,Stretch=Stretch.Fill};
         overlay=new Border{Background=ColorOf(selectedInk),Visibility=Visibility.Collapsed,OpacityMask=mask};
+        var refraction=new Grid{Children={overlay}};
+        overlay.IsVisibleChanged+=(_,_)=>refraction.Effect=overlay.IsVisible && Motion.Enabled?new Lens():null;
         marker=new Border{HorizontalAlignment=HorizontalAlignment.Left,RenderTransform=position,IsHitTestVisible=false,
-            Child=new Grid{Children={shadow,new Border{Background=face,Tag="Pill",CornerRadius=new(20)},polish,overlay}}};
+            Child=new Grid{Children={shadow,new Border{Background=face,Tag="Pill",CornerRadius=new(20)},polish,refraction}}};
         var lane=new Grid{Margin=new(5),Children={marker,buttons}};
-        var glint=new RadialGradientBrush(Colors.White,Colors.Transparent){RadiusX=.28,RadiusY=1.25};
+        var glint=new RadialGradientBrush(Colors.White,Colors.Transparent){RadiusX=.18,RadiusY=1.10};
         var highlight=new Border{Tag="Pill",BorderThickness=new(1.4),BorderBrush=ColorOf("GlassLight"),
             IsHitTestVisible=false,OpacityMask=glint};
         MouseMove+=(_,e)=>{
@@ -114,7 +116,8 @@ internal sealed class SelectorStrip : Border
             var p=e.GetPosition(this);
             glint.Center=glint.GradientOrigin=new Point(p.X/ActualWidth,p.Y/ActualHeight);
         };
-        Child=new Grid{Children={track,lane,highlight}};
+        var rim=new Border{Tag="Pill",BorderThickness=new(1),BorderBrush=(Brush)Application.Current.Resources["Rim"],Opacity=.62,IsHitTestVisible=false};
+        Child=new Grid{Children={track,rim,lane,highlight}};
         buttons.SizeChanged+=(_,_)=>Move(false);
         Loaded+=(_,_)=>Move(false);
         EnableDrag();

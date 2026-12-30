@@ -68,14 +68,14 @@ internal static class UI
         Set(Line,"#D7DDD8","#313633");
         Set(Error,"#25633E","#ACDCB7");
         Set("Good","#25633E","#ACDCB7");
-        Set("GlassLight",glass?"#DDFFFFFF":"#00FFFFFF",glass?"#A6F1FFF9":"#00FFFFFF");
+        Set("GlassLight",glass?"#FFFFFFFF":"#B0FFFFFF",glass?"#DDF1FFF9":"#90DEFFEB");
         if(!glass)return;
         Set(Paper,"#C1D3CD","#142420");
-        Set(Surface,"#83F6FBF8","#84101C18");
-        Set("ShadowFill","#20F6FBF8","#20101C18");
-        Set("Nav","#DAFFFFFF","#D51D2924");
+        Set(Surface,"#72F6FBF8","#77101C18");
+        Set("ShadowFill","#1CF6FBF8","#20101C18");
+        Set("Nav","#AAFFFFFF","#AB1D2924");
         Set(Well,"#412A5145","#480C1714");
-        Set("Control","#CCFFFFFE","#BF1F3029");
+        Set("Control","#9DFFFFFE","#951F3029");
         Set("Tab","#E8FFFFFF","#BE566D62");
         Set("Edge","#79778E83","#8E93B5A5");
         Set(Line,"#9FFFFFFF","#4089B29E");
@@ -122,7 +122,25 @@ internal static class UI
         var layer=new Grid();
         layer.Children.Add(new Border { Background=ColorOf("ShadowFill"),CornerRadius=new(22),
             Effect=new System.Windows.Media.Effects.DropShadowEffect{BlurRadius=20,ShadowDepth=7,Opacity=.14,Direction=270}});
-        layer.Children.Add(new Border { Background=ColorOf(Surface),CornerRadius=new(22),BorderThickness=new(1),BorderBrush=(Brush)Application.Current.Resources["Rim"],Child=content,Padding=new(padding-1) });
+        var surface=new Grid();
+        surface.Children.Add(new Border{IsHitTestVisible=false,CornerRadius=new(21),
+            Background=new LinearGradientBrush(new GradientStopCollection {
+                new(Color.FromArgb(17,255,255,255),0),new(Color.FromArgb(0,255,255,255),.31),
+                new(Color.FromArgb(0,230,255,241),.67),new(Color.FromArgb(9,204,243,222),1)
+            },40)});
+        surface.Children.Add(new Border{Child=content,Padding=new(padding-1)});
+        layer.Children.Add(new Border { Background=ColorOf(Surface),CornerRadius=new(22),BorderThickness=new(1),BorderBrush=(Brush)Application.Current.Resources["Rim"],Child=surface });
+        // Paired edge reflections move locally. No redraw loop when the pointer rests.
+        var glint=new RadialGradientBrush(Colors.White,Colors.Transparent){MappingMode=BrushMappingMode.Absolute,RadiusX=185,RadiusY=110};
+        var shine=new Border{IsHitTestVisible=false,CornerRadius=new(22),BorderThickness=new(1.6),
+            BorderBrush=ColorOf("GlassLight"),OpacityMask=glint,Opacity=0};
+        layer.Children.Add(shine);
+        layer.MouseMove+=(_,e)=>{
+            if(!Motion.Enabled)return;
+            glint.GradientOrigin=glint.Center=e.GetPosition(layer);
+        };
+        layer.MouseEnter+=(_,_)=>{if(Motion.Enabled)shine.BeginAnimation(UIElement.OpacityProperty,Motion.To(null,.9,140));};
+        layer.MouseLeave+=(_,_)=>shine.BeginAnimation(UIElement.OpacityProperty,Motion.To(null,0,240));
         return new Border{Child=layer};
     }
     public static Border Rule() => new Border {Height=1, Background=ColorOf(Line)}.Space(20,0,0,16);

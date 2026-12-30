@@ -12,7 +12,8 @@ The program is unsigned. Only open a copy whose origin you trust.
 
 Settings > Appearance offers Light, Dark and Glass. Use the sun or moon
 to adjust brightness. Glass lets the windows behind Harbor show through.
-Adjust Transparency from 20% to 70%. Use Light or Dark for an opaque window.
+Adjust Transparency from 20% to 70%. Turn off Soften background for clear glass.
+Use Light or Dark for an opaque window.
 Hold a tab to enlarge it. Drag and release to select or press Escape to cancel.
 
 For members-only YouTube videos use Sign in, open YouTube in your browser,
@@ -23,6 +24,9 @@ Harbor checks for private yt-dlp updates in the background. You can turn these
 off in Settings. To disable the updater from the first launch, run
 Harbor.exe --offline-review
 The app can still use the internet for links you request.
+
+The short meter compares speed to this stream's peak. The wide bar shows
+progress. A moving light means the total is still unknown.
 
 Activity shows progress and recovery actions. Retry keeps the same row.
 The × next to an inactive job removes it and its log entries. Clear log

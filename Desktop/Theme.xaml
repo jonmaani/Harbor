@@ -9,14 +9,25 @@
     </Setter>
   </Style>
   <LinearGradientBrush x:Key="Sheen" StartPoint="0,0" EndPoint="0,1">
-    <GradientStop Color="#32FFFFFF" Offset="0"/>
-    <GradientStop Color="#07FFFFFF" Offset=".55"/>
-    <GradientStop Color="#0D000000" Offset="1"/>
+    <GradientStop Color="#50FFFFFF" Offset="0"/>
+    <GradientStop Color="#19FFFFFF" Offset=".17"/>
+    <GradientStop Color="#04FFFFFF" Offset=".50"/>
+    <GradientStop Color="#09001510" Offset=".76"/>
+    <GradientStop Color="#22D3FFE9" Offset="1"/>
   </LinearGradientBrush>
-  <LinearGradientBrush x:Key="Rim" StartPoint="0,0" EndPoint="0,1">
-    <GradientStop Color="#48FFFFFF" Offset="0"/>
-    <GradientStop Color="#07FFFFFF" Offset=".5"/>
-    <GradientStop Color="#22000000" Offset="1"/>
+  <LinearGradientBrush x:Key="Rim" StartPoint=".16,0" EndPoint=".83,1">
+    <GradientStop Color="#CCFFFFFF" Offset="0"/>
+    <GradientStop Color="#49889F96" Offset=".19"/>
+    <GradientStop Color="#23C5F3EC" Offset=".48"/>
+    <GradientStop Color="#52223731" Offset=".72"/>
+    <GradientStop Color="#91EEFFF5" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Bead" StartPoint=".38,0" EndPoint=".58,1">
+    <GradientStop Color="#BFFFFFFF" Offset="0"/>
+    <GradientStop Color="#39FFFFFF" Offset=".18"/>
+    <GradientStop Color="#09000000" Offset=".56"/>
+    <GradientStop Color="#2F193B2A" Offset=".77"/>
+    <GradientStop Color="#8BFFFFFF" Offset="1"/>
   </LinearGradientBrush>
   <Style TargetType="ToolTip">
     <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -59,8 +70,9 @@
             <Track.Thumb>
               <Thumb Width="20" Height="20" Focusable="False">
                 <Thumb.Template><ControlTemplate TargetType="Thumb">
-                  <Border Background="{DynamicResource Accent}" BorderBrush="{DynamicResource Reverse}" BorderThickness="2" CornerRadius="10">
-                    <Border.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Opacity=".32"/></Border.Effect>
+                  <Border Background="{DynamicResource Accent}" BorderBrush="{DynamicResource Reverse}" BorderThickness="1" CornerRadius="10">
+                    <Border.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Opacity=".42"/></Border.Effect>
+                    <Border CornerRadius="10" Background="{StaticResource Bead}" BorderThickness="1" BorderBrush="{StaticResource Rim}"/>
                   </Border>
                 </ControlTemplate></Thumb.Template>
               </Thumb>
@@ -121,6 +133,11 @@
     <Setter Property="Background" Value="{DynamicResource Control}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
   </Style>
+  <LinearGradientBrush x:Key="Recess" StartPoint="0,0" EndPoint="0,1">
+    <GradientStop Color="#29010C06" Offset="0"/>
+    <GradientStop Color="#05000000" Offset=".34"/>
+    <GradientStop Color="#36FFFFFF" Offset="1"/>
+  </LinearGradientBrush>
   <Style TargetType="TextBox">
     <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
@@ -134,6 +151,7 @@
         <ControlTemplate TargetType="TextBox">
           <Border x:Name="field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Tag="Pill" CornerRadius="20">
             <Grid>
+              <Border x:Name="inset" Tag="Pill" BorderBrush="{StaticResource Recess}" BorderThickness="1" IsHitTestVisible="False"/>
               <TextBlock x:Name="hint" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Muted}" Margin="{TemplateBinding Padding}" IsHitTestVisible="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextTrimming="CharacterEllipsis" Visibility="Collapsed">
                 <TextBlock.RenderTransform><TranslateTransform X="7"/></TextBlock.RenderTransform>
               </TextBlock>
@@ -141,7 +159,7 @@
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="AcceptsReturn" Value="True"><Setter TargetName="field" Property="Tag" Value="Multiline"/></Trigger>
+            <Trigger Property="AcceptsReturn" Value="True"><Setter TargetName="field" Property="Tag" Value="Multiline"/><Setter TargetName="inset" Property="Tag" Value="Multiline"/></Trigger>
             <Trigger Property="Text" Value=""><Setter TargetName="hint" Property="Visibility" Value="Visible"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="field" Property="BorderBrush" Value="{DynamicResource Edge}"/></Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="field" Property="BorderBrush" Value="{DynamicResource Focus}"/></Trigger>
@@ -162,14 +180,16 @@
           <StackPanel Orientation="Horizontal" Background="Transparent">
             <Border x:Name="track" Background="{DynamicResource Edge}" Width="40" Height="24" CornerRadius="12">
               <Grid>
-                <Border CornerRadius="12" BorderThickness="1">
+                <Border CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource Rim}">
                   <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Offset="0" Color="#45000000"/><GradientStop Offset=".4" Color="#03000000"/><GradientStop Offset="1" Color="#18FFFFFF"/>
                   </LinearGradientBrush></Border.Background>
                 </Border>
-              <Ellipse x:Name="knob" Fill="{DynamicResource Tab}" Width="18" Height="18" HorizontalAlignment="Left" Margin="3,0">
-                <Ellipse.Effect><DropShadowEffect BlurRadius="5" Direction="270" ShadowDepth="2" Opacity=".48"/></Ellipse.Effect>
-              </Ellipse>
+              <Border x:Name="knob" Background="{DynamicResource Tab}" Width="19" Height="19" CornerRadius="9.5"
+                      BorderThickness="1" BorderBrush="{StaticResource Rim}" HorizontalAlignment="Left" Margin="2.5,0">
+                <Border.Effect><DropShadowEffect BlurRadius="6" Direction="270" ShadowDepth="2" Opacity=".56"/></Border.Effect>
+                <Border Background="{StaticResource Bead}" CornerRadius="9"/>
+              </Border>
               </Grid>
             </Border>
             <ContentPresenter Margin="8,0,4,0" VerticalAlignment="Center"/>
@@ -177,7 +197,7 @@
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
-              <Setter TargetName="knob" Property="Fill" Value="{DynamicResource Reverse}"/>
+              <Setter TargetName="knob" Property="Background" Value="{DynamicResource Reverse}"/>
               <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="track" Property="Opacity" Value=".8"/></Trigger>

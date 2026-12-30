@@ -18,12 +18,28 @@ internal sealed partial class MainWindow
             string[] labels=["In progress","Waiting","Completed","Failed"];
             for(int i=0;i<labels.Length;i++)
             {
-                var tile=new Border{Background=ColorOf(i==0?Accent:Surface),CornerRadius=new(20),Padding=new(18,14,18,12),
-                    Child=Stack(Text(labels[i],13,i==0?"Reverse":Muted,true),counts[i].Space(5))};
+                var count=counts[i];
+                var title=Text(labels[i],13,i==0?"Reverse":Muted,true);
+                var content=new Grid{Children={title,count}};
+                var tile=new Border{Background=ColorOf(i==0?Accent:Surface),CornerRadius=new(20),
+                    BorderBrush=(Brush)Application.Current.Resources["Rim"],BorderThickness=new(1),
+                    Child=new Grid{Children={new Border{CornerRadius=new(19),Opacity=.36,
+                        Background=(Brush)Application.Current.Resources["Sheen"]},content}}};
+                void Fit(bool small)
+                {
+                    content.Margin=small?new(13,6,13,6):new(17,13,17,11);
+                    title.VerticalAlignment=small?VerticalAlignment.Center:VerticalAlignment.Top;
+                    title.Margin=small?new(0,0,40,0):new(0);
+                    count.Margin=small?new(0):new(0,24,0,0);
+                    count.HorizontalAlignment=small?HorizontalAlignment.Right:HorizontalAlignment.Left;
+                    count.FontSize=small?19:26;
+                }
+                Fit(false);
+                tile.SizeChanged+=(_,e)=>{if(e.WidthChanged)Fit(e.NewSize.Width<200);};
                 totals.Children.Add(tile.Space(0,i==0?0:5,i==3?0:5));
             }
         }
-        entries.Children.Add(totals.Space(0,0,0,14));
+        entries.Children.Add(totals.Space(0,0,0,9));
     }
     void UpdateCounts(int running,int queued,int completed,int failed)
     {
@@ -60,7 +76,8 @@ internal sealed partial class MainWindow
     {
         offset=0;
         if(activity==null)activity=new Border{Child=Stack(Split(Row(activityTitle,summary.Space(0,12)),
-            Button("View all",()=>Navigate("Activity"),"next","plain")),entries.Space(10))};
+            Button("View all",()=>Navigate("Activity"),"next","plain")),entries.Space(0))};
+        entries.Margin=new(0,full?0:10,0,0);
         activity.Margin=new(0,full?0:24,0,0);
         var head=(Grid)((StackPanel)activity.Child).Children[0];
         head.Visibility=full?Visibility.Collapsed:Visibility.Visible;
@@ -93,7 +110,7 @@ internal sealed partial class MainWindow
                 Button("Save log",()=>{
                     var save=new SaveFileDialog{Filter="Text|*.txt",FileName="Harbor.log"};
                     if(save.ShowDialog()==true)Guard(()=>File.WriteAllLines(save.FileName,log.Select(entry=>entry.Text)));
-                }),Button("Clear log",()=>{DismissJob();Notify("Finished jobs and log cleared.");},"close")).Space(0,0,0,10));
+                }),Button("Clear log",()=>{DismissJob();Notify("Finished jobs and log cleared.");},"close")).Space(0,0,0,6));
             if(jobs.Count>15)
             {
                 entries.Children.Add(Wrap(Button("Previous",()=>{offset=Math.Max(0,offset-15);DrawJobs();}),
@@ -123,7 +140,7 @@ internal sealed partial class MainWindow
             file.TextTrimming=TextTrimming.CharacterEllipsis;file.TextWrapping=TextWrapping.NoWrap;
             var row=Stack(Text(job.Work.Name,15,Ink,true),state.Space(4),advice.Space(2),file.Space(5));
             var gauge=new TransferGauge();
-            var card=Card(Split(Split(gauge,row,false,16,true),actions,false,20),20).Space(0,0,0,12);
+            var card=Card(Split(Split(gauge,row,false,16,true),actions,false,20),15).Space(0,0,0,12);
             entries.Children.Add(card);
             if(IsLoaded)Motion.Enter(card);
             Transfer? previous=null;
@@ -198,6 +215,7 @@ internal sealed class TransferGauge : Grid
         Width=Height=56;
         VerticalAlignment=VerticalAlignment.Center;
         Children.Add(new System.Windows.Shapes.Ellipse{Stroke=ColorOf(Line),StrokeThickness=4});
+        ring.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=Color.FromRgb(134,229,170),BlurRadius=8,ShadowDepth=0,Opacity=.45};
         ring.StrokeDashCap=PenLineCap.Round;
         ring.StrokeThickness=4;ring.Stroke=ColorOf(Accent);
         ring.StrokeDashArray=new DoubleCollection {Circumference,Circumference};

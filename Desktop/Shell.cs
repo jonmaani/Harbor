@@ -55,6 +55,7 @@ internal sealed partial class MainWindow : Window
         // WPF requires per-pixel alpha to be selected before creating the native window.
         WindowStyle=WindowStyle.None;
         AllowsTransparency=true;
+        SourceInitialized+=(_,_)=>ApplyBackdrop();
         saveTint.Tick+=(_,_)=>{saveTint.Stop();Save();};
         offline=args.Contains("--offline-review");
         updater=new(Path.Combine(AppContext.BaseDirectory,"tools"),engine);
@@ -242,6 +243,8 @@ internal sealed partial class MainWindow : Window
             return button;
         }
         themeButton=Tool("Theme","sun",()=>ChangeAppearance(!prefs.DarkMode,prefs.Glass,themeButton));
+        themeButton.Content=brightness;
+        themeButton.Padding=new(0);themeButton.Width=74;themeButton.Background=ColorOf(Well);themeButton.Foreground=ColorOf(Ink);
         ThemeLabel();
         utilities.Add("Help",Tool("Help","help",()=>Navigate("Help")));
         utilities.Add("Settings",Tool("Settings","settings",()=>Navigate("Settings")));
@@ -275,15 +278,15 @@ internal sealed partial class MainWindow : Window
         bar.Background=Brushes.Transparent;
         bar.SizeChanged+=(_,_)=>{
             var width=bar.ActualWidth;
-            brandText.Visibility=width<962?Visibility.Collapsed:Visibility.Visible;
+            brandText.Visibility=width<1002?Visibility.Collapsed:Visibility.Visible;
             foreach(var button in nav.Values)
             {
                 var children=((StackPanel)button.Content).Children;
-                children[0].Visibility=width<1040?Visibility.Collapsed:Visibility.Visible;
-                children[1].Visibility=width<800?Visibility.Collapsed:Visibility.Visible;
-                if(width<800){children[0].Visibility=Visibility.Visible;((FrameworkElement)children[0]).Margin=new(0);}
+                children[0].Visibility=width<1080?Visibility.Collapsed:Visibility.Visible;
+                children[1].Visibility=width<840?Visibility.Collapsed:Visibility.Visible;
+                if(width<840){children[0].Visibility=Visibility.Visible;((FrameworkElement)children[0]).Margin=new(0);}
                 else ((FrameworkElement)children[0]).Margin=new(0,0,7,0);
-                button.Padding=new(width<1040?9:12,7,width<1040?9:12,7);
+                button.Padding=new(width<1080?9:12,7,width<1080?9:12,7);
             }
         };
         return bar.Space(0,24,16);
@@ -334,7 +337,7 @@ internal sealed partial class MainWindow : Window
 
         head.Children.Add(heading);
         var open=Button("Open folder",()=>Guard(()=>Open(Input.Folder(mediaFolders.TryGetValue(key,out var field)?field.Text:output.Text))),"folder");
-        body.Children.Add((key is "Settings" or "Help" ? (FrameworkElement)head:Split(head,open)).Space(0,0,0,20));
+        body.Children.Add((key is "Settings" or "Help" ? (FrameworkElement)head:Split(head,open)).Space(0,0,0,key=="Activity"?10:20));
         if(key!="Activity")
         {
             var content=key switch

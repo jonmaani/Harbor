@@ -71,7 +71,7 @@ internal sealed partial class MainWindow
                     {
                         prefs.DarkMode=dark;
                         Theme(dark);
-                        themeButton.Content=Icon(dark?"sun":"moon",18);
+                        ThemeLabel();
                         surface.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
                         surface.UpdateLayout();
                         var frame=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
@@ -220,7 +220,7 @@ internal sealed partial class MainWindow
         double Center(string page)=>nav[page].TranslatePoint(new Point(nav[page].ActualWidth/2,0),nav["Download"]).X;
         navigation.Begin(nav["Batch"],Center("Batch"));
         Settle();Settle();
-        var lane=(Grid)((Grid)navigation.Child).Children[1];
+        var lane=(Grid)((Grid)navigation.Child).Children[2];
         var matrix=((Border)lane.Children[0]).RenderTransform.Value;
         if(matrix.M12!=0 || matrix.M21!=0 || Motion.Enabled && matrix.M11<=1)throw new Exception("Hold must only scale");
         if(Motion.Enabled && Math.Abs(matrix.OffsetX-nav["Download"].ActualWidth)>1)throw new Exception("Hold highlighted the wrong tab");
@@ -250,7 +250,19 @@ internal sealed partial class MainWindow
         if(closeEditor!=null)throw new Exception("Escape failed to dismiss session panel");
         Keys(this,KeyPress(Key.F1));Settle();
         if(current!="Help")throw new Exception("Help shortcut");
+        live.CheckMotion(Settle);
         host.RootVisual=null;
+        // A real shader pass must move the stripe away from its undistorted position.
+        var markerTest=new Grid{Width=120,Height=40,Background=Brushes.Transparent,Effect=new Lens()};
+        markerTest.Children.Add(new Border{Background=Brushes.White,Width=3,Margin=new(11,0,0,0),HorizontalAlignment=HorizontalAlignment.Left});
+        markerTest.Measure(new Size(120,40));markerTest.Arrange(new Rect(0,0,120,40));markerTest.UpdateLayout();
+        var optical=new RenderTargetBitmap(120,40,96,96,PixelFormats.Pbgra32);
+        optical.Render(markerTest);
+        byte[] line=new byte[480];
+        optical.CopyPixels(new Int32Rect(0,20,120,1),line,480,0);
+        var hit=Enumerable.Range(0,120).Where(i=>line[i*4+3]>100).ToList();
+        if(hit.Count==0 || hit[0]>=11)throw new Exception("Lens did not refract the test stripe");
+        Console.WriteLine($"Lens displaced a test stripe from 11 to {hit[0]}");
         Console.WriteLine("Hidden WPF source checked animated mode switch, Escape and F1");
         var handle=new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
         var source=System.Windows.Interop.HwndSource.FromHwnd(handle);
@@ -290,11 +302,35 @@ internal sealed partial class MainWindow
 }
 internal sealed partial class TransferPanel
 {
+    internal void CheckMotion(Action settle)
+    {
+        var task=new Job(new Work("Video  ·  localhost","",(_,_,_)=>Task.CompletedTask)){State=Status.Running};
+        Update(task,0);settle();
+        if(track.Target!=null || needle.Visibility!=Visibility.Collapsed)throw new Exception("Unknown rate should have no needle");
+        task.Progress=new Transfer(35,"8.00 MiB/s","00:08","Downloading",8388608,42,120);
+        Update(task,0);settle();
+        task.Progress=new Transfer(70,"2.00 MiB/s","00:12","Downloading",2097152,84,120);
+        Update(task,0);settle();
+        if(Math.Abs(needle.Position-.25)>.02 || Math.Abs(track.Position-.70)>.02)
+            throw new Exception("Meters must settle independently");
+        task.State=Status.Completed;Update(null,0);
+        if(Motion.Enabled && track.Target!=1)throw new Exception("No completion transition");
+        settle();settle();
+        if(Visibility!=Visibility.Collapsed)throw new Exception("Meter stayed after completion");
+        task.State=Status.Running;Update(task,0);settle();
+        if(!IsHitTestVisible || Opacity<.99 || needle.Target!=1)throw new Exception("Subsequent job did not reset");
+        task.State=Status.Canceled;Update(null,0);
+        if(Visibility!=Visibility.Collapsed)throw new Exception("Cancellation showed completion");
+        Console.WriteLine("Unknown progress, falling speed, completion, reset and cancellation passed");
+    }
+
     // Exercise the renderer with a repeatable synthetic speed trace. Not part of Harbor.exe.
     public void ChartFixture()
     {
-        chart.Reset();
-        foreach(var point in new double[]{1,2,3.3,4.1,3,2.8,4.7,6.8,7,7.6,6.4,9,12,13.1,10.8,9.6,11,8.2,7.1,6.6,6.8,8,9,11.4,10,9,10,11.1,10,9.2,10.1,10.7,10,11,12.6,14.1,13.9,12,11.6,12.48})chart.Push(point);
+        chart.Reset();peak=0;
+        foreach(var point in new double[]{1,2,3.3,4.1,3,2.8,4.7,6.8,7,7.6,6.4,9,12,13.1,10.8,9.6,11,8.2,7.1,6.6,6.8,8,9,11.4,10,9,10,11.1,10,9.2,10.1,10.7,10,11,12.6,14.1,13.9,12,11.6,12.48}){chart.Push(point*1048576);Meter(point*1048576);}
+        if(needle.Target is not >.88 or >.89 || track.Target!=.632 || peakLabel.Text!="Peak  14.10 MiB/s")
+            throw new Exception("Incorrect speed scale or completion target");
         if(percent.Text!="63.2%" || speed.Text!="12.48")throw new Exception("Incorrect speed or progress");
     }
 }

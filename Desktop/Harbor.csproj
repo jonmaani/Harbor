@@ -8,6 +8,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Harbor.ico" LogicalName="Harbor.ico"/>
     <ProjectReference Include="../Core/Harbor.Core.csproj"/>
+    <EmbeddedResource Include="Lens.ps" LogicalName="Lens.ps"/>
     <EmbeddedResource Include="Theme.xaml" LogicalName="Theme.xaml"/>
   </ItemGroup>
 </Project>

@@ -15,7 +15,10 @@ internal sealed partial class MainWindow
             var cmd=YtDlp.Build(prefs,bins,new(link,Options(),auth),inspect:true);
             ResetInspection();
             var status=Text("Reading media details…",14,Muted);
-            details.Children.Add(status.Space(12));
+            var loading=new LiquidMeter{Width=142};
+            loading.Named("Reading media details");
+            loading.Show(null);
+            details.Children.Add(Split(status,loading).Space(12));
             var recovery=RecoveryFor(cmd);
             var progress=new Progress<Transfer>(t=>status.Text=t.Phase);
             inspect.Content=L("Cancel inspection");

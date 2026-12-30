@@ -2,6 +2,8 @@ namespace Harbor;
 
 internal sealed partial class MainWindow
 {
+    readonly Backdrop backdrop=new();
+    readonly BrightnessSwitch brightness=new();
     SelectorStrip? appearance;
     FrameworkElement? transparencyRow;
     readonly SolidColorBrush glassTint=new();
@@ -35,7 +37,15 @@ internal sealed partial class MainWindow
             UpdateTint();
             saveTint.Stop();saveTint.Start();
         };
-        transparencyRow=Row(Text("Transparency",13,Ink,true),transparency.Space(0,16,6),value).Space(14);
+        var soften=Check("Soften background",prefs.SoftenBackdrop);
+        soften.IsEnabled=backdrop.Supported;
+        soften.Hint("Soften background","Diffuse fine details behind the window. Turn off for a clear view.");
+        soften.Click+=(_,_)=>{
+            prefs.SoftenBackdrop=soften.On();
+            ApplyBackdrop();Save();
+            if(!backdrop.Supported)Notify("Windows could not soften this window. Clear glass is still available.");
+        };
+        transparencyRow=Row(Text("Transparency",13,Ink,true),transparency.Space(0,16,6),value,soften.Space(0,18)).Space(14);
         ThemeLabel();
         return Stack(Text("Appearance",18,Ink,true),strip.Space(12),transparencyRow,
             Text(SystemParameters.HighContrast?"Windows High Contrast keeps the background opaque.":
@@ -45,7 +55,7 @@ internal sealed partial class MainWindow
     void ThemeLabel()
     {
         string hint=prefs.DarkMode?"Switch to light mode":"Switch to dark mode";
-        themeButton.Content=Icon(prefs.DarkMode?"sun":"moon",18);
+        brightness.Select(prefs.DarkMode);
         themeButton.Named(hint).Hint(hint,prefs.Glass?"Keep Glass and change its brightness.":"Choose Glass in Settings for translucency.");
         if(transparencyRow!=null)transparencyRow.Visibility=prefs.Glass && !SystemParameters.HighContrast?Visibility.Visible:Visibility.Collapsed;
         appearance?.Select(themes[AppearanceName]);
@@ -68,9 +78,12 @@ internal sealed partial class MainWindow
         glassTint.Color=prefs.DarkMode?Color.FromArgb(opacity,4,12,10):Color.FromArgb(opacity,246,252,247);
     }
 
+    void ApplyBackdrop()=>backdrop.Apply(this,prefs.Glass && prefs.SoftenBackdrop && !SystemParameters.HighContrast);
+
     void ApplyAppearance()
     {
         bool glass=prefs.Glass && !SystemParameters.HighContrast;
+        ApplyBackdrop();
         Theme(prefs.DarkMode,glass);
         UpdateTint();
         // The HWND stays layered. Only the fill transmits the desktop. Text stays fully opaque.
