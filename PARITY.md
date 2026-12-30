@@ -1,0 +1,37 @@
+# Functional comparison with youtube-dl-gui 3.2.3
+
+Reference revision [9288824842dbb6dc18064870ee32b3d55b1c72ea](https://github.com/murrty/youtube-dl-gui/tree/9288824842dbb6dc18064870ee32b3d55b1c72ea). Reviewed the tagged license, language inventory, configuration models, download argument builder, argument parser, batch form, verification helpers, merger, converter and archive logic. The original executable was never run. This comparison describes source intent and Harbor behavior. Identical behavior across sites has not been established.
+
+**Local** means exercised with a local binary and generated media. **Checked** covers assertions, code review or onscreen inspection as indicated. **Partial** flags differences. **Open** marks missing functionality.
+
+| Workflow | Status | Harbor implementation and evidence |
+|---|---|---|
+| Quick video, audio | Local | Best video with audio fallback, audio extraction and MP3 encoding. Byte equality and output streams verified. |
+| Custom downloader, extra arguments, args.txt | Checked | More options → Expert controls provides manual override, quoted argument parsing and Load file. Output and URL handled by the adapter. No automatic loading or persistent argument history. |
+| Sound toggle, quality, format | Checked | Height ceilings, worst, no sound via video-only format, automatic or requested container, bitrate and VBR. A source without a silent stream can fail when audio is unchecked. Remuxing can fail for incompatible codecs. |
+| Playlist and date controls | Checked | Single video, whole playlist, start/end, comma-separated indices and before/on/after dates. Validation and selected arguments tested. No live playlist. |
+| Extended download | Partial | Local JSON inspection exercised. Shows title, uploader, duration, date, views, description, IDs, resolution, rates, codecs and exact sizes when available. Separate video and audio pickers with quality/size sorting, readable decimal sizes, estimated totals and optional additional audio. Tested using a synthetic format list. No thumbnail preview, exhaustive stream columns, separate extended batch window or raw verbose console. |
+| Account and protected media | Checked | YouTube browser sign-in, opt-in session, simulated availability check and sign-in retry. Public links do not prove membership. Other-site username, password, 2FA, video password, cookies and netrc. Synthetic session arguments, scoping and retries tested. Live account access unverified. |
+| Batch download, file import and per-link options | Partial | Paste, text import, edit line, per-row mode and arguments, ordered queue and cancel all. Different modes start with automatic quality. No compatibility guarantee for legacy list formats. |
+| Clipboard | Partial | Explicit paste, optional hover paste, collection and session auto-start with opt-in warning. Syntax validation and manual network verification. No clipboard clearing, automatic site whitelist or tray menu. |
+| Link verification | Local | Simulated extraction of the first item using the selected engine. No content transfer required beyond extractor requests. |
+| File naming, history and destination | Checked | Editable template, 15 recent entries, clear history and folder picker. No original history migration or individual history deletion. |
+| Sorting | Checked | Per-site, optional subdomain, mode and dated batch grouping. Host simplification is heuristic for multi-part public suffixes. |
+| Captions and companion files | Partial | Subtitle-only, languages, format, automatic captions, embedding, metadata, info JSON, description, thumbnails, artwork and keep original. Selected flags tested. Availability depends on the extractor and media. Legacy annotations may be ignored by modern yt-dlp. |
+| Connection and compatibility | Checked | Rates, retries, IPv4/6, HTTP(S) and SOCKS proxy without embedded credentials. HLS FFmpeg preference and v.redd.it handling. Live connections unverified. |
+| Downloader selection | Partial | yt-dlp plus youtube-dl and yt-dlc profiles and explicit executables. Only yt-dlp tested. Legacy flags and extractor support may differ. |
+| Archive downloader | Partial | YouTube ID/URL validation checked. Uses [yt-dlp's Wayback extractor](https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/archiveorg.py) with ytarchive prefix. The original builds an archived.youtube.com URL. No live retrieval. |
+| Converter modes | Local | Video, Audio, Automatic, Auto FFmpeg and Custom all produced local outputs. |
+| Encoder options | Partial | Video and audio bitrate, preset, profile, CRF, faststart, custom output options. Defaults tested. Encoder availability and nondefault combinations vary. |
+| Multi-file conversion | Partial | Multi-select, drag and drop, queue, same options and directory with generated names. No independent destination per row. Individual jobs exercised. |
+| Merge and mix | Local | Stream copy of first video plus second audio, optional mix with amix. FFprobe verified copied streams. Video must be first. No delete-input option. |
+| Miscellaneous tools | Local | Remove audio, extract audio, video-to-GIF. Isolation verified with FFprobe. |
+| Progress, results and recovery | Local | Waiting, running, failed, completed, canceled, retry, pinned live panel, rolling speed history, progress ring, bytes, ETA, taskbar state, output directory, cancel all and clear finished. No persistent queue or separate auto-closing job windows. |
+| Preferences and extensions | Checked | Atomic JSON write, saved default choices, template history, explicit paths, extension list, clear URL/input and prefer inspection. Custom extension descriptions and per-setting import from the original are absent. |
+| Logs and error handling | Partial | Plain-language guidance, three retries on temporary network failures, single-row manual retries, per-job removal and bulk clear. Diagnostic matching is heuristic. No raw subprocess logging, suppression switch, issue reporter or crash upload. |
+| Help and language | Partial | Search installed extractor list, project and template links, keyboard help. English and partial Spanish labels. No language pack downloader, original INI translation support or full Spanish localization. |
+| yt-dlp maintenance | Checked | Silent, staged private update on launch and extractor recovery, opt-out, explicit path pinning and failure fallback. Simulated automatic update, manual update, failure, cancellation during retries and current-version behavior. No actual update during development. |
+| Portable private build | Checked | ZIP packages local Windows x64 .NET Desktop, yt-dlp, FFmpeg, FFprobe, Deno and fonts. No original GUI data or installer. |
+| Original GUI updater and binary manager | Open | No GUI self-update, beta check, installation, FFmpeg update, backup cleanup, delete-on-close or AtomicParsley manager. |
+| Protocol, CLI and Windows integration | Partial | Accepts HTTP(S) URL and optional -a or --audio to prefill. No protocol registration, userscript integration, full legacy CLI, system tray or single-instance handoff. |
+| Desktop accessibility | Partial | WPF keyboard focus, labeled fields, shared placeholder inset, tooltips, drag selection, scrolling and compact layout. Light, Dark and Glass themes with saved brightness. Initial focus, validation and navigation observed. New layout checked offscreen at three sizes including 760×540. Interactive keyboard regression, screen readers, high contrast mode and multiple DPI settings remain unverified. |

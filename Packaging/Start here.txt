@@ -1,0 +1,32 @@
+HARBOR    /    Windows x64
+Designed by Ashish
+© Ashish. All rights reserved for Harbor. Third-party software retains its own licenses.
+
+1. Right-click the ZIP and choose Extract All. Pick a writable folder.
+2. Open Harbor.exe from that folder. Always keep the app folder next to it.
+3. Paste a link, choose Video or Audio and press Enter.
+
+There is no installer. The required runtime, fonts and media tools are inside app.
+You can create a shortcut to Harbor.exe. Moving the EXE alone will break it.
+The program is unsigned. Only open a copy whose origin you trust.
+
+Settings > Appearance offers Light, Dark and Glass. Use the sun or moon
+to adjust brightness. Drag the selected pill to another option and release.
+Press Escape to cancel.
+
+For members-only YouTube videos use Sign in, open YouTube in your browser,
+then choose the same browser profile in Harbor. Allow session access only if
+you trust that copy of yt-dlp. Check access first. Not all videos can be saved.
+
+Harbor checks for private yt-dlp updates in the background. You can turn these
+off in Settings. To disable the updater from the first launch, run
+Harbor.exe --offline-review
+The app can still use the internet for links you request.
+
+Activity shows progress and recovery actions. Retry keeps the same row.
+The × next to an inactive job removes it and its log entries. Clear log
+removes finished rows and clears the event history. Media files stay in place.
+
+Preferences are stored in app\settings.json. Keep the original ZIP for a clean
+copy. Do not share a used folder containing personal settings or media.
+See Documentation for details, limitations and third-party license notices.

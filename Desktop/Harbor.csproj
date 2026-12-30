@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <ApplicationIcon>Harbor.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Harbor.ico" LogicalName="Harbor.ico"/>
+    <ProjectReference Include="../Core/Harbor.Core.csproj"/>
+    <EmbeddedResource Include="Theme.xaml" LogicalName="Theme.xaml"/>
+  </ItemGroup>
+</Project>

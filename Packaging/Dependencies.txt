@@ -1,0 +1,40 @@
+Harbor personal portable build for Windows x64
+
+This folder uses copies of local software for private use. It includes no
+browser, account information, cookie exports or original downloader GUI.
+Keep all third-party notices. Before any redistribution, review each component's
+terms and arrange the required notices and corresponding sources for the exact
+builds. This personal archive does not include a full source distribution of
+the third-party binaries.
+
+Microsoft .NET Windows Desktop runtime 10.0.11 and Windows app host
+    https://dotnet.microsoft.com/en-us/download/dotnet/10.0
+    See dotnet-license.txt and dotnet-third-party.txt under Licenses.
+    The included runtime is local to this folder. It is not serviced by OS
+    updates to your shared runtime. Rebuild with a patched runtime as needed.
+
+yt-dlp Windows standalone 2026.12.12, initial copy
+    https://github.com/yt-dlp/yt-dlp
+    https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+    https://github.com/yt-dlp/yt-dlp#licensing
+    The packaged executable includes GPLv3+ components. See GPL-3.0.txt.
+    The app's optional updates may subsequently select a newer private copy.
+
+FFmpeg and FFprobe 8.1.2 essentials from gyan.dev
+    https://www.gyan.dev/ffmpeg/builds/
+    https://ffmpeg.org/releases/
+    https://www.ffmpeg.org/legal.html
+    Built with --enable-gpl and --enable-version3. See GPL-3.0.txt.
+    The command app\ffmpeg.exe -version lists the configuration.
+
+Deno 2.9.0 for yt-dlp JavaScript support
+    https://github.com/denoland/deno
+    See Deno-MIT.txt. The browser is not required for local conversions.
+
+Poppins Regular, Medium, SemiBold and Bold
+    https://github.com/itfoundry/Poppins
+    See Poppins-OFL.txt. Harbor loads these files privately.
+
+Some media providers require an account, an installed browser, specific codecs
+or other tools and services. These are outside the standard package.
+Harbor does not bypass membership restrictions or copy protection.
