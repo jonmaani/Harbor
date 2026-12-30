@@ -4,13 +4,13 @@ namespace Harbor;
 internal static class LayoutCheck
 {
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
         var app=new Application();
         using var stream=typeof(LayoutCheck).Assembly.GetManifestResourceStream("Theme.xaml")!;
         app.Resources=(ResourceDictionary)System.Windows.Markup.XamlReader.Load(stream);
         var shell=new MainWindow(["--offline-review"]);
-        try { shell.CheckLayouts(); }
+        try { if(args.Contains("--compositor"))shell.CheckCompositor();else shell.CheckLayouts(); }
         catch(Exception e){ Console.Error.WriteLine(e); Environment.ExitCode=1; }
     }
 }
@@ -88,7 +88,7 @@ internal sealed partial class MainWindow
             if(width==1120)
             {
                 Navigate("Download");surface.UpdateLayout();
-                void Render(string name,int w,int h,bool dark,bool glass=false)
+                RenderTargetBitmap Render(string name,int w,int h,bool dark,bool glass=false)
                 {
                     prefs.DarkMode=dark;prefs.Glass=glass;ApplyAppearance();ThemeLabel();
                     if(scroll.Content is FrameworkElement panel){panel.BeginAnimation(OpacityProperty,null);panel.RenderTransform=Transform.Identity;}
@@ -101,6 +101,7 @@ internal sealed partial class MainWindow
                     var png=new PngBitmapEncoder();
                     png.Frames.Add(BitmapFrame.Create(frame));
                     using var image=File.Create(Path.Combine("Layout",name+".png"));png.Save(image);
+                    return frame;
                 }
                 url.Text="https://www.youtube.com/watch?v=abcdefghijk";
                 inspectedLink=url.Text;
@@ -146,6 +147,24 @@ internal sealed partial class MainWindow
                 if(jobs.Any(j=>!j.Active) || !jobs.Contains(busy) || log.Any(e=>e.Job==outdated))throw new Exception("Clear history");
                 jobs.Clear();seen.Clear();log.Clear();RefreshJobs();
                 Navigate("Download");Render("Reset",1120,810,true);
+                var lightGlass=Render("Glass",1120,810,false,true);
+                var darkGlass=Render("GlassDark",1120,810,true,true);
+                var opaque=Render("Opaque",1120,810,true);
+                static byte Alpha(BitmapSource image,int x,int y)
+                {
+                    byte[] sample=new byte[4];
+                    image.CopyPixels(new Int32Rect(x,y,1,1),sample,4,0);
+                    return sample[3];
+                }
+                foreach(var sample in new[]{lightGlass,darkGlass})
+                {
+                    int background=Alpha(sample,20,400),card=Alpha(sample,55,370);
+                    if(!SystemParameters.HighContrast && (background is <128 or >138 || card<=background || card>217))
+                        throw new Exception($"Glass layer blocked the background. Alpha {background}, card {card}");
+                    if(Alpha(sample,250,28)<249)throw new Exception("Selected tab is not opaque");
+                    Console.WriteLine($"Measured background alpha {background}, card alpha {card}");
+                }
+                if(Alpha(opaque,20,400)!=255)throw new Exception("Opaque theme affected by Glass");
                 Render("Glass",1120,810,false,true);
                 var hint=(ToolTip)nav["Download"].ToolTip;
                 hint.Measure(new Size(388,180));hint.Arrange(new Rect(hint.DesiredSize));hint.UpdateLayout();
@@ -159,6 +178,14 @@ internal sealed partial class MainWindow
                 root.Children.Remove(popup);
                 Navigate("Settings");Render("GlassSettings",1120,810,true,true);
                 Render("GlassCompact",760,540,false,true);
+                if(!SystemParameters.HighContrast)
+                {
+                    var slider=(Slider)((StackPanel)transparencyRow!).Children[1];
+                    if(slider.ActualWidth<200)throw new Exception("Glass slider clipped");
+                    slider.Value=70;
+                    if(glassTint.Color.A!=76 || prefs.GlassTransparency!=70)throw new Exception("Slider did not apply");
+                    slider.Value=48;saveTint.Stop();
+                }
                 if(themes["Glass"].ActualWidth<=60)throw new Exception("Appearance clipped");
                 Navigate("Download");Render("Reset",1120,810,true);
                 var placeholder=(TextBlock)url.Template.FindName("hint",url);
@@ -191,7 +218,12 @@ internal sealed partial class MainWindow
         Settle();
         Navigate("Download");Settle();
         double Center(string page)=>nav[page].TranslatePoint(new Point(nav[page].ActualWidth/2,0),nav["Download"]).X;
-        navigation.Begin(nav["Download"],Center("Download"));
+        navigation.Begin(nav["Batch"],Center("Batch"));
+        Settle();Settle();
+        var lane=(Grid)((Grid)navigation.Child).Children[1];
+        var matrix=((Border)lane.Children[0]).RenderTransform.Value;
+        if(matrix.M12!=0 || matrix.M21!=0 || Motion.Enabled && matrix.M11<=1)throw new Exception("Hold must only scale");
+        if(Motion.Enabled && Math.Abs(matrix.OffsetX-nav["Download"].ActualWidth)>1)throw new Exception("Hold highlighted the wrong tab");
         navigation.Track(Center("Merge"));
         if(current!="Download")throw new Exception("Navigated mid-drag");
         navigation.Finish(false);Settle();
@@ -220,11 +252,40 @@ internal sealed partial class MainWindow
         if(current!="Help")throw new Exception("Help shortcut");
         host.RootVisual=null;
         Console.WriteLine("Hidden WPF source checked animated mode switch, Escape and F1");
-        new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
-        prefs.Glass=true;ApplyAppearance();
-        Console.WriteLine("Glass backdrop path: "+(Background==Brushes.Transparent?"Windows DWM":"WPF fallback"));
-        prefs.Glass=false;ApplyAppearance();
-        if(Background==Brushes.Transparent)throw new Exception("Glass backdrop did not turn off");
+        var handle=new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle();
+        var source=System.Windows.Interop.HwndSource.FromHwnd(handle);
+        if(!AllowsTransparency || source?.UsesPerPixelOpacity!=true || WindowStyle!=WindowStyle.None)
+            throw new Exception("Window not configured for per-pixel alpha");
+        if(!System.Windows.Shell.WindowChrome.GetIsHitTestVisibleInChrome(logo))
+            throw new Exception("Window caption intercepted the logo");
+        var film=new DrawingVisual();
+        using(var draw=film.RenderOpen())
+        {
+            draw.DrawRectangle(Brushes.LightGray,null,new Rect(0,0,560,80));
+            int index=0;
+            foreach(var fraction in new[]{0,.14,.25,.5,.65,.75,1})
+            {
+                var sample=new HarborMark{Turn=fraction};
+                sample.Measure(new Size(40,40));sample.Arrange(new Rect(0,0,40,40));sample.UpdateLayout();
+                var tile=new RenderTargetBitmap(80,80,192,192,PixelFormats.Pbgra32);
+                tile.Render(sample);
+                var corner=new byte[4];
+                tile.CopyPixels(new Int32Rect(12,40,1,1),corner,4,0);
+                if((fraction is .25 or .75)!=(corner[3]==0))throw new Exception("Incorrect logo rotation profile");
+                draw.DrawImage(tile,new Rect(index++*80,0,80,80));
+            }
+        }
+        var strip=new RenderTargetBitmap(560,80,96,96,PixelFormats.Pbgra32);
+        strip.Render(film);
+        var encoder=new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(strip));
+        using(var file=File.Create(Path.Combine("Layout","LogoMotion.png")))encoder.Save(file);
+        logo.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice,Environment.TickCount){RoutedEvent=Mouse.MouseEnterEvent});
+        Settle();
+        if(Motion.Enabled && (logo.Turn<=0 || logo.Turn>=1))throw new Exception("Logo did not turn");
+        Settle();Settle();Settle();
+        if(logo.Turn!=0)throw new Exception("Logo did not return to idle");
+        Console.WriteLine("Layered window, scale-only hold and single logo turn passed");
     }
 }
 internal sealed partial class TransferPanel

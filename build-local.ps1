@@ -28,7 +28,7 @@ function Build-HarborAssembly($folder,$name,$kind,$extra) {
 Build-HarborAssembly Core Harbor.Core library @()
 Build-HarborAssembly Desktop Harbor winexe @("/r:$Destination/Harbor.Core.dll",'/resource:Desktop/Harbor.ico,Harbor.ico','/resource:Desktop/Theme.xaml,Theme.xaml','/win32icon:Desktop/Harbor.ico')
 if ($Layout) {
-    Build-HarborAssembly Desktop LayoutCheck exe @("/r:$Destination/Harbor.Core.dll",'/resource:Desktop/Harbor.ico,Harbor.ico','/resource:Desktop/Theme.xaml,Theme.xaml','/main:Harbor.LayoutCheck','Layout/Check.cs','Tests/StreamFixture.cs')
+    Build-HarborAssembly Desktop LayoutCheck exe @("/r:$Destination/Harbor.Core.dll",'/resource:Desktop/Harbor.ico,Harbor.ico','/resource:Desktop/Theme.xaml,Theme.xaml','/main:Harbor.LayoutCheck','Layout/Check.cs','Layout/GlassCheck.cs','Tests/StreamFixture.cs')
     dotnet "./$Destination/LayoutCheck.dll"
     if ($LASTEXITCODE) { throw 'Layout checks failed' }
 }

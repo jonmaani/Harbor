@@ -52,6 +52,10 @@ internal sealed partial class MainWindow : Window
     Task updating=Task.CompletedTask;
     public MainWindow(string[] args)
     {
+        // WPF requires per-pixel alpha to be selected before creating the native window.
+        WindowStyle=WindowStyle.None;
+        AllowsTransparency=true;
+        saveTint.Tick+=(_,_)=>{saveTint.Stop();Save();};
         offline=args.Contains("--offline-review");
         updater=new(Path.Combine(AppContext.BaseDirectory,"tools"),engine);
         string warning="";
@@ -81,11 +85,21 @@ internal sealed partial class MainWindow : Window
         pane.Children.Add(top);pane.Children.Add(notice);DockPanel.SetDock(live,Dock.Bottom);
         pane.Children.Add(live);pane.Children.Add(scroll);
         ApplyAppearance();
-        SourceInitialized+=(_,_)=>ApplyAppearance();
+
+        root.Children.Add(titleShade);
         root.Children.Add(pane);Content=root;
         root.Resources=ThemeResources;
         WindowChrome.SetWindowChrome(this,new WindowChrome{CaptionHeight=64,GlassFrameThickness=new(0),ResizeBorderThickness=new(6),UseAeroCaptionButtons=false});
-        StateChanged+=(_,_)=>root.Margin=WindowState==WindowState.Maximized?new(8):new(0);
+        var rim=new Border{IsHitTestVisible=false,BorderThickness=new(1),BorderBrush=(Brush)Application.Current.Resources["Rim"]};
+        root.Children.Add(rim);
+        void Corners()
+        {
+            bool full=WindowState==WindowState.Maximized;
+            rim.CornerRadius=new(full?0:14);
+            root.Clip=full?null:new RectangleGeometry(new Rect(root.RenderSize),14,14);
+        }
+        root.SizeChanged+=(_,_)=>Corners();
+        StateChanged+=(_,_)=>{root.Margin=WindowState==WindowState.Maximized?new(8):new(0);Corners();};
         SizeChanged+=(_,_)=>{
             bool compact=ActualWidth<930;
             double margin=compact?22:40;
@@ -117,6 +131,7 @@ internal sealed partial class MainWindow : Window
             if(closing) return;
             if(jobs.Any(j=>j.Active) && MessageBox.Show(this,"Cancel unfinished jobs and exit?","Harbor",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)
             { e.Cancel=true; return; }
+            if(saveTint.IsEnabled){saveTint.Stop();Save();}
             e.Cancel=true; closing=true; IsEnabled=false; clock.Stop();
             await lifetime.CancelAsync();
             foreach(var j in jobs.Where(j=>j.Active)) j.Cancel();
@@ -190,6 +205,7 @@ internal sealed partial class MainWindow : Window
         catch(Exception ex) { Notify(ex.Message,true); }
     }
 
+    readonly HarborMark logo=new();
     Button themeButton=null!;
     readonly Grid root=new();
     readonly SelectorStrip navigation=new(true);
@@ -198,7 +214,8 @@ internal sealed partial class MainWindow : Window
     {
         var brandText=Stack(Text("Harbor",19,Ink,true),health);
         brandText.VerticalAlignment=VerticalAlignment.Center;
-        var brand=Row(Art.Mark(),brandText.Space(0,10));
+        WindowChrome.SetIsHitTestVisibleInChrome(logo,true);
+        var brand=Row(logo,brandText.Space(0,10));
         foreach(var item in new[]{"Download","Batch","Convert","Merge","Tools","Activity"})
         {
             var name=item;

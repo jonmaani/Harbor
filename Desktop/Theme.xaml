@@ -40,6 +40,39 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <Style TargetType="Slider">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource RoundedFocus}"/>
+    <Setter Property="Height" Value="30"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template"><Setter.Value>
+      <ControlTemplate TargetType="Slider">
+        <Grid Background="Transparent">
+          <Border Height="5" CornerRadius="3" Background="{DynamicResource Edge}" Margin="8,0"/>
+          <Track x:Name="PART_Track">
+            <Track.DecreaseRepeatButton>
+              <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                <RepeatButton.Template><ControlTemplate TargetType="RepeatButton">
+                  <Border Background="Transparent"><Border CornerRadius="3" Height="5" Background="{DynamicResource Accent}" Margin="8,0,-9,0"/></Border>
+                </ControlTemplate></RepeatButton.Template>
+              </RepeatButton>
+            </Track.DecreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb Width="20" Height="20" Focusable="False">
+                <Thumb.Template><ControlTemplate TargetType="Thumb">
+                  <Border Background="{DynamicResource Accent}" BorderBrush="{DynamicResource Reverse}" BorderThickness="2" CornerRadius="10">
+                    <Border.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Opacity=".32"/></Border.Effect>
+                  </Border>
+                </ControlTemplate></Thumb.Template>
+              </Thumb>
+            </Track.Thumb>
+            <Track.IncreaseRepeatButton>
+              <RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Opacity="0"/>
+            </Track.IncreaseRepeatButton>
+          </Track>
+        </Grid>
+      </ControlTemplate>
+    </Setter.Value></Setter>
+  </Style>
   <Style TargetType="Button">
     <Setter Property="ToolTipService.InitialShowDelay" Value="520"/>
     <Setter Property="ToolTipService.ShowDuration" Value="6800"/>

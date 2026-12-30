@@ -54,6 +54,7 @@ internal static class UI
         Set(Paper,"#E1E5DD","#090B0B");
         Set(Ink,"#090D0B","#F2F5F3");
         Set(Surface,"#EDEFEF","#191D1B");
+        Set("ShadowFill","#EDEFEF","#191D1B");
         Set("Nav","#F6F8F7","#222523");
         Set(Well,"#E2E5E5","#202222");
         Set("Control","#F9FBFA","#242A27");
@@ -70,14 +71,15 @@ internal static class UI
         Set("GlassLight",glass?"#DDFFFFFF":"#00FFFFFF",glass?"#A6F1FFF9":"#00FFFFFF");
         if(!glass)return;
         Set(Paper,"#C1D3CD","#142420");
-        Set(Surface,"#9CF6FBF8","#9C192923");
-        Set("Nav","#96FFFFFF","#86364742");
+        Set(Surface,"#83F6FBF8","#84101C18");
+        Set("ShadowFill","#20F6FBF8","#20101C18");
+        Set("Nav","#DAFFFFFF","#D51D2924");
         Set(Well,"#412A5145","#480C1714");
-        Set("Control","#BCFFFFFE","#AA354840");
+        Set("Control","#CCFFFFFE","#BF1F3029");
         Set("Tab","#E8FFFFFF","#BE566D62");
         Set("Edge","#79778E83","#8E93B5A5");
         Set(Line,"#9FFFFFFF","#4089B29E");
-        Set(Muted,"#354941","#C9DBD3");
+        Set(Muted,"#24342D","#E1EBE5");
         Set("Focus","#224A3D","#BAE9D0");
         Set("Good","#124F37","#C3F5CF");
         Set(Accent,"#10221B","#EDF8F0");
@@ -118,7 +120,7 @@ internal static class UI
     public static Border Card(UIElement content,int padding=24)
     {
         var layer=new Grid();
-        layer.Children.Add(new Border { Background=ColorOf(Surface),CornerRadius=new(22),
+        layer.Children.Add(new Border { Background=ColorOf("ShadowFill"),CornerRadius=new(22),
             Effect=new System.Windows.Media.Effects.DropShadowEffect{BlurRadius=20,ShadowDepth=7,Opacity=.14,Direction=270}});
         layer.Children.Add(new Border { Background=ColorOf(Surface),CornerRadius=new(22),BorderThickness=new(1),BorderBrush=(Brush)Application.Current.Resources["Rim"],Child=content,Padding=new(padding-1) });
         return new Border{Child=layer};

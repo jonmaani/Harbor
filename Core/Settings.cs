@@ -8,6 +8,7 @@ public sealed record Settings
     public string FFmpeg { get; set; } = "";
     public string FFprobe { get; set; } = "";
     public bool Glass { get; set; }
+    public int GlassTransparency { get; set; } = 48;
     public bool DarkMode { get; set; }
     public string Language { get; set; } = "English";
     public string Extensions { get; set; } = "";

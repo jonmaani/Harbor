@@ -120,7 +120,6 @@ internal sealed class SelectorStrip : Border
         EnableDrag();
     }
     readonly ScaleTransform lift=new();
-    readonly RotateTransform tilt=new();
     readonly DispatcherTimer hold=new(){Interval=TimeSpan.FromMilliseconds(225)};
     Button? pressed;
     double downX,anchor;
@@ -129,17 +128,13 @@ internal sealed class SelectorStrip : Border
     void EnableDrag()
     {
         var transforms=new TransformGroup();
-        transforms.Children.Add(lift);transforms.Children.Add(tilt);transforms.Children.Add(position);
+        transforms.Children.Add(lift);transforms.Children.Add(position);
         marker.RenderTransform=transforms;
         marker.RenderTransformOrigin=new(.5,.5);
         hold.Tick+=(_,_)=>{
             hold.Stop();
             if(pressed==null || dragging || !Motion.Enabled)return;
-            Lift(true);
-            var wiggle=new DoubleAnimationUsingKeyFrames();
-            foreach(var (ms,value) in new[]{(0,0d),(55,-2.6),(125,2d),(185,-.85),(245,0d)})
-                wiggle.KeyFrames.Add(new LinearDoubleKeyFrame(value,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ms))));
-            tilt.BeginAnimation(RotateTransform.AngleProperty,wiggle);
+            Track(downX,true);
         };
         PreviewMouseLeftButtonDown+=(_,e)=>{
             var p=e.GetPosition(buttons);
@@ -184,8 +179,8 @@ internal sealed class SelectorStrip : Border
     }
     void Lift(bool up)
     {
-        lift.BeginAnimation(ScaleTransform.ScaleXProperty,Motion.To(null,up?1.025:1,160));
-        lift.BeginAnimation(ScaleTransform.ScaleYProperty,Motion.To(null,up?1.12:1,190));
+        lift.BeginAnimation(ScaleTransform.ScaleXProperty,Motion.To(null,up?1.045:1,180));
+        lift.BeginAnimation(ScaleTransform.ScaleYProperty,Motion.To(null,up?1.085:1,180));
     }
     internal void Begin(Button button,double x)
     {
@@ -195,14 +190,13 @@ internal sealed class SelectorStrip : Border
         foreach(Button b in buttons.Children)ToolTipService.SetIsEnabled(b,false);
         hold.Start();
     }
-    internal void Track(double x)
+    internal void Track(double x,bool held=false)
     {
-        if(pressed==null || (!dragging && Math.Abs(x-downX)<SystemParameters.MinimumHorizontalDragDistance))return;
+        if(pressed==null || (!held && !dragging && Math.Abs(x-downX)<SystemParameters.MinimumHorizontalDragDistance))return;
         if(!dragging)
         {
             hold.Stop();dragging=true;revision++;
-            tilt.BeginAnimation(RotateTransform.AngleProperty,null);
-            Lift(true);
+            if(Motion.Enabled)Lift(true);
             marker.Visibility=Visibility.Visible;
             marker.BeginAnimation(WidthProperty,null);
             marker.Width=pressed.ActualWidth;
@@ -224,7 +218,6 @@ internal sealed class SelectorStrip : Border
         if(IsMouseCaptured)ReleaseMouseCapture();
         ToolTipService.SetIsEnabled(this,true);
         foreach(Button b in buttons.Children)ToolTipService.SetIsEnabled(b,true);
-        tilt.BeginAnimation(RotateTransform.AngleProperty,null);
         Lift(false);
         if(commit && target!=null && target.IsEnabled && (!wasDragging || target!=selected))
         {

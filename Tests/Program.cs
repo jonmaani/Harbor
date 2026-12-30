@@ -86,8 +86,9 @@ internal static class Tests
         try{YtDlp.AccessReport("not an ID");throw new Exception("Invalid probe accepted");}
         catch(InvalidDataException){Check(true,"malformed or empty access check rejected");}
         var themeSettings=new SettingsFile(Path.Combine(root,"appearance.json"));
-        themeSettings.Save(s with {Glass=true,DarkMode=true});
-        Check(themeSettings.Load() is {Glass:true,DarkMode:true},"glass and brightness round trip");
+        themeSettings.Save(s with {Glass=true,DarkMode=true,GlassTransparency=61});
+        Check(themeSettings.Load() is {Glass:true,DarkMode:true,GlassTransparency:61},"glass brightness and transparency round trip");
+        Check(System.Text.Json.JsonSerializer.Deserialize<Settings>("{}")?.GlassTransparency==48,"existing preferences default to 48% transparency");
         if(args.Contains("--portable"))
         {
             var tools=Binaries.Find(new());
